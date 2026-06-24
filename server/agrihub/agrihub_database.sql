@@ -3,12 +3,8 @@
 --  Run this in phpMyAdmin or MySQL command line
 -- ============================================================
 
--- Create the database
-CREATE DATABASE IF NOT EXISTS agrihub
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE agrihub;
+-- NOTE: Database must already exist (created via hosting control panel)
+-- Do NOT run CREATE DATABASE on shared hosting (InfinityFree, 000webhost, etc.)
 
 -- ── Users ────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS users (
@@ -73,6 +69,19 @@ CREATE TABLE IF NOT EXISTS quality_checks (
     checked_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (produce_id)  REFERENCES produce(id) ON DELETE CASCADE,
     FOREIGN KEY (official_id) REFERENCES users(id)   ON DELETE CASCADE
+);
+
+-- ── Notifications ────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS notifications (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT          NOT NULL,
+    type       ENUM('produce','price','transaction','quality','system') DEFAULT 'system',
+    title      VARCHAR(200) NOT NULL,
+    message    TEXT         NOT NULL,
+    is_read    TINYINT(1)   DEFAULT 0,
+    link       VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- ── Seed: default admin account ──────────────────────────────

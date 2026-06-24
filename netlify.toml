@@ -1,0 +1,16 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Proxy all /api/* requests to InfinityFree backend — avoids CORS entirely
+[[redirects]]
+  from = "/api/*"
+  to = "https://agrihub.freedev.app/agrihub/:splat"
+  status = 200
+  force = true
+
+# SPA routing — all other paths serve index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

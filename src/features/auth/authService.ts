@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { LoginCredentials, RegisterPayload, AuthResponse } from './auth.types';
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost/agrihub/api';
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost/agrihub';
 
 const api = axios.create({ baseURL: API_BASE });
 

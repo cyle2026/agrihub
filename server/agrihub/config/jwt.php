@@ -1,5 +1,6 @@
 <?php
-define('JWT_SECRET', 'agrihub_secret_key_2026_nakasero');
+// Use env variable in production, fallback to default for local dev
+define('JWT_SECRET', getenv('JWT_SECRET') ?: 'agrihub_secret_key_2026_nakasero');
 
 function base64UrlEncode($data) {
     return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
@@ -17,7 +18,7 @@ function generateToken($userId, $email, $role) {
         'email' => $email,
         'role'  => $role,
         'iat'   => time(),
-        'exp'   => time() + (60 * 60 * 24 * 7) // 7 days
+        'exp'   => time() + (60 * 60 * 24 * 7), // 7 days
     ]));
 
     $signature = base64UrlEncode(
@@ -41,7 +42,6 @@ function verifyToken($token) {
 
     $data = json_decode(base64UrlDecode($payload), true);
 
-    // Check expiry
     if ($data['exp'] < time()) return null;
 
     return $data;
@@ -51,13 +51,13 @@ function getAuthUser() {
     $headers = getallheaders();
     $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
 
-    if (!str_starts_with($authHeader, 'Bearer ')) {
+    if (strpos($authHeader, 'Bearer ') !== 0) {
         http_response_code(401);
         echo json_encode(['success' => false, 'message' => 'No token provided']);
         exit();
     }
 
-    $token = substr($authHeader, 7);
+    $token   = substr($authHeader, 7);
     $payload = verifyToken($token);
 
     if (!$payload) {

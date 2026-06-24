@@ -1,0 +1,6 @@
+Options -Indexes
+RewriteEngine On
+
+# Route OPTIONS preflight requests to the requested PHP file directly
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteRule ^(.*)$ $1 [L]
